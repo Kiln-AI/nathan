@@ -83,6 +83,7 @@ Rules are evaluated in order; the first match wins:
 | 5 | Title marks it WIP (non-draft) | `wip_title` | Convert to draft, or drop "WIP" from the title | author |
 | 6 | Merge conflict | `conflict` | Resolve conflicts | author |
 | 7 | Required CI checks failing | `ci_failing` | Fix CI | author |
+| 7a | ≥1 approval from a reviewer who isn't pending, and no change request from one | `approved` | Merge | author |
 | 8 | ≥1 pending requested reviewer | `awaiting_review` | Review | pending reviewers |
 | 9 | Any reviewer's latest review is "changes requested" | `changes_requested` | Address feedback & re-request review | author |
 | 10 | ≥1 approval | `approved` | Merge | author |
@@ -95,6 +96,7 @@ Rules are evaluated in order; the first match wins:
 - **Non-team authors:** for OSS and Dependabot PRs, wherever the owner would be "author", it is the **triager** (configurable; initially Daniel). Reviewer-owned steps still go to the reviewers.
 - "Required CI checks" means checks marked required by branch protection. If none are required, any failing check counts. CI still running does not count as failing.
 - **Team review requests** (requesting a GitHub team rather than a person) are not expanded in V1. If a team is the only pending reviewer, rule 8 treats the PR as having no pending reviewer.
+- **One approval is enough:** once any reviewer approves, the PR goes back to the author (rule 7a) even if other requested reviewers haven't reviewed yet; they are not reminded. A reviewer re-requested after approving is pending again, and their earlier approval doesn't count until they review again.
 - Nathan does not alter the state for a reviewer who is also the author.
 
 ### 4.3 Request PR (taking over the existing Slack workflow)

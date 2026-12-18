@@ -112,6 +112,17 @@ export function computeStatus(pr: PRData, ctx: StatusContext): PRStatus {
   if (isWipTitle(pr.title, ctx.wipTitlePattern)) return authorSide("wip_title");
   if (effectiveMergeable(pr.mergeable, ctx.lastKnownMergeable) === "conflicting") return authorSide("conflict");
   if (isCiFailing(pr.checks)) return authorSide("ci_failing");
+  // One approval is enough to merge (spec §4.2): it hands the PR back to the author even while other
+  // reviewers are still requested. A reviewer who was re-requested since approving is pending again,
+  // so their old approval doesn't count; an outstanding change request still blocks the hand-back.
+  const pending = new Set(pendingReviewers.map(normalizeGithubLogin));
+  const standing = reviews.filter((review) => !pending.has(normalizeGithubLogin(review.author)));
+  if (
+    standing.some((review) => review.state === "approved") &&
+    !standing.some((review) => review.state === "changes_requested")
+  ) {
+    return authorSide("approved");
+  }
   // Team review requests aren't expanded (spec §4.2): a team alone is no pending reviewer.
   if (pendingReviewers.length > 0) return { state: "awaiting_review", owners: normalizedOwners(pendingReviewers) };
   if (reviews.some((review) => review.state === "changes_requested")) return authorSide("changes_requested");

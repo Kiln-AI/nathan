@@ -65,6 +65,29 @@ describe("computeStatus rules", () => {
       "awaiting_review",
     ],
     [
+      "approval beats other pending reviewers",
+      { reviews: [aReview({ author: "bob", state: "approved" })] },
+      { pendingReviewers: ["carol"] },
+      "approved",
+    ],
+    [
+      "re-requested reviewer beats their own earlier approval",
+      { pendingReviewers: ["Bob"] },
+      { reviews: [aReview({ author: "bob", state: "approved" })] },
+      "awaiting_review",
+    ],
+    [
+      "pending reviewer beats approval plus changes requested",
+      { pendingReviewers: ["dave"] },
+      {
+        reviews: [
+          aReview({ author: "bob", state: "approved" }),
+          aReview({ author: "carol", state: "changes_requested" }),
+        ],
+      },
+      "awaiting_review",
+    ],
+    [
       "changes requested beats approval",
       {
         reviews: [
